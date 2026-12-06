@@ -7,8 +7,7 @@ interface ProjectPreviewProps {
 }
 
 /**
- * Editorial, lightweight schematic UI preview for each project card and modal.
- * Avoids heavy/generic stock graphics while visually communicating each app's purpose.
+ * Editorial schematic preview tailored for every web app, game, portfolio design, and automation lab.
  */
 export const ProjectPreview: React.FC<ProjectPreviewProps> = ({ project, className = '' }) => {
   return (
@@ -17,19 +16,20 @@ export const ProjectPreview: React.FC<ProjectPreviewProps> = ({ project, classNa
       role="img"
       aria-label={`${project.name} interface preview`}
     >
-      {/* Top editorial window chrome */}
+      {/* Top editorial chrome */}
       <div className="flex items-center justify-between text-[11px] font-mono text-[var(--text-muted)] pb-3 border-b border-[var(--border)]">
         <span className="truncate">{project.category}</span>
         <span className="tabular-nums">{project.indexNumber}</span>
       </div>
 
-      {/* Domain-specific minimal schematic */}
+      {/* Domain schematic */}
       <div className="my-auto py-3">
-        {project.previewType === 'portfolio' && (
+        {(project.previewType === 'portfolio' || project.previewType === 'portfolioAlt') && (
           <div className="bg-[var(--bg-surface)] border border-[var(--border)] rounded-lg p-4 space-y-3 shadow-xs">
             <div className="flex items-center justify-between border-b border-[var(--border)] pb-2">
               <span className="font-heading font-bold text-xs">
-                RKM<span className="text-[var(--accent)]">.</span>
+                {project.previewType === 'portfolio' ? 'RKM' : 'RAKESH'}
+                <span className="text-[var(--accent)]">.</span>
               </span>
               <div className="flex gap-2">
                 <span className="w-6 h-1.5 rounded-full bg-[var(--border-strong)]" />
@@ -62,6 +62,41 @@ export const ProjectPreview: React.FC<ProjectPreviewProps> = ({ project, classNa
                   <span className="h-5 w-14 rounded border border-[var(--border)] bg-[var(--bg-subtle)]" />
                   <span className="h-5 w-14 rounded bg-[var(--accent)]" />
                 </div>
+              </div>
+            </div>
+          </div>
+        )}
+
+        {project.previewType === 'monevo' && (
+          <div className="bg-[var(--bg-surface)] border border-[var(--border)] rounded-lg p-4 space-y-3 shadow-xs font-mono">
+            <div className="flex items-center justify-between text-[10px] text-[var(--text-muted)]">
+              <span>MONTHLY LEDGER</span>
+              <span className="text-[var(--accent)]">BALANCED</span>
+            </div>
+            <div className="grid grid-cols-3 gap-2 items-end h-12 pt-1">
+              <div className="h-6 rounded-sm bg-[var(--border)]" />
+              <div className="h-9 rounded-sm bg-[var(--border-strong)]" />
+              <div className="h-12 rounded-sm bg-[var(--accent)]" />
+            </div>
+            <div className="flex justify-between text-[10px] text-[var(--text-muted)] pt-1 border-t border-[var(--border)]">
+              <span>Income</span>
+              <span>Expenses</span>
+            </div>
+          </div>
+        )}
+
+        {project.previewType === 'vault' && (
+          <div className="bg-[var(--bg-surface)] border border-[var(--border)] rounded-lg p-4 space-y-2.5 shadow-xs font-mono">
+            <div className="flex items-center justify-between text-[10px] text-[var(--text-muted)]">
+              <span>AES-GCM VAULT</span>
+              <span className="text-[var(--accent)]">ENCRYPTED</span>
+            </div>
+            <div className="space-y-1.5">
+              <div className="p-2 rounded bg-[var(--bg-subtle)] border border-[var(--border)] text-[10px] text-[var(--text-secondary)] truncate">
+                •••••••••••• · Private Key Snippet
+              </div>
+              <div className="p-2 rounded bg-[var(--bg-subtle)] border border-[var(--border)] text-[10px] text-[var(--text-secondary)] truncate">
+                •••••••• · Encrypted Local Note
               </div>
             </div>
           </div>
@@ -125,6 +160,38 @@ export const ProjectPreview: React.FC<ProjectPreviewProps> = ({ project, classNa
           </div>
         )}
 
+        {project.previewType === 'algovision' && (
+          <div className="bg-[var(--bg-surface)] border border-[var(--border)] rounded-lg p-4 space-y-3 shadow-xs font-mono">
+            <div className="flex items-center justify-between text-[10px] text-[var(--text-muted)]">
+              <span>SORT &amp; PATHFINDING</span>
+              <span className="text-[var(--accent)]">O(n log n)</span>
+            </div>
+            <div className="flex items-end gap-1.5 h-12">
+              {[25, 45, 35, 70, 55, 85, 65, 95].map((h, i) => (
+                <div
+                  key={i}
+                  className={`flex-1 rounded-t-xs ${i >= 6 ? 'bg-[var(--accent)]' : 'bg-[var(--border-strong)]'}`}
+                  style={{ height: `${h}%` }}
+                />
+              ))}
+            </div>
+          </div>
+        )}
+
+        {project.previewType === 'game' && (
+          <div className="bg-[var(--bg-surface)] border border-[var(--border)] rounded-lg p-4 space-y-3 shadow-xs font-mono">
+            <div className="flex items-center justify-between text-[10px] text-[var(--text-muted)]">
+              <span>PLAYABLE CANVAS</span>
+              <span className="text-[var(--accent)]">60 FPS</span>
+            </div>
+            <div className="h-14 rounded border border-[var(--border)] bg-[var(--bg-subtle)] relative flex items-center justify-between px-4">
+              <div className="w-3.5 h-3.5 rounded-xs bg-[var(--accent)]" />
+              <div className="flex-1 mx-3 border-b border-dashed border-[var(--border-strong)]" />
+              <div className="w-4 h-4 rounded-full border-2 border-[var(--text-primary)]" />
+            </div>
+          </div>
+        )}
+
         {project.previewType === 'n8n' && (
           <div className="bg-[var(--bg-surface)] border border-[var(--border)] rounded-lg p-4 shadow-xs">
             <div className="flex items-center justify-between gap-2 font-mono text-[10px]">
@@ -147,6 +214,7 @@ export const ProjectPreview: React.FC<ProjectPreviewProps> = ({ project, classNa
       {/* Bottom tech footnote */}
       <div className="pt-2 flex items-center justify-between text-[11px] font-mono text-[var(--text-muted)]">
         <span className="truncate">{project.techStack.slice(0, 3).join(' · ')}</span>
+        <span className="tabular-nums shrink-0 ml-2">Rate {project.rating}/100</span>
       </div>
     </div>
   );

@@ -82,7 +82,28 @@ export function getChatbotResponse(input: string): string {
 
   if (query.includes('civicdesk')) {
     const p = projectsData.find((item) => item.id === 'civicdesk');
-    return `### ${p?.name} (${p?.status})\n\n${p?.description}\n\n• **Tech Stack:** ${p?.techStack.join(', ')}${p?.liveUrl ? `\n• **Demo:** ${p.liveUrl}` : ''}`;
+    return `### ${p?.name} (${p?.status})\n\n${p?.description}\n\n• **Tech Stack:** ${p?.techStack.join(', ')}${p?.liveUrl ? `\n• **Live Link:** ${p.liveUrl}` : ''}`;
+  }
+
+  if (query.includes('monevo')) {
+    const p = projectsData.find((item) => item.id === 'monevo');
+    return `### ${p?.name} (${p?.status})\n\n${p?.description}\n\n• **Tech Stack:** ${p?.techStack.join(', ')}${p?.liveUrl ? `\n• **Live Link:** ${p.liveUrl}` : ''}`;
+  }
+
+  if (query.includes('vault')) {
+    const p = projectsData.find((item) => item.id === 'vault');
+    return `### ${p?.name} (${p?.status})\n\n${p?.description}\n\n• **Tech Stack:** ${p?.techStack.join(', ')}${p?.liveUrl ? `\n• **Live Link:** ${p.liveUrl}` : ''}`;
+  }
+
+  if (query.includes('algovision') || query.includes('algorithm') || query.includes('dsa')) {
+    const p = projectsData.find((item) => item.id === 'algovision');
+    return `### ${p?.name} (${p?.status})\n\n${p?.description}\n\n• **Tech Stack:** ${p?.techStack.join(', ')}${p?.liveUrl ? `\n• **Live Link:** ${p.liveUrl}` : ''}`;
+  }
+
+  if (query.includes('blackzone') || query.includes('shadow') || query.includes('game')) {
+    const games = projectsData.filter((item) => item.filterGroup === 'Games');
+    const lines = games.map((g) => `• **${g.name}** — ${g.description} (${g.liveUrl})`).join('\n');
+    return `### Browser Games (${games.length})\n\n${lines}`;
   }
 
   if (query.includes('n8n') || query.includes('automation')) {
@@ -100,7 +121,7 @@ export function getChatbotResponse(input: string): string {
       .map((p) => `• **${p.indexNumber}. ${p.name}** (${p.status}) — ${p.description}`)
       .join('\n');
 
-    return `### Selected Projects (${projectsData.length})\n\n${list}\n\nClick any card on the page to inspect details.`;
+    return `### Selected Projects (${projectsData.length})\n\n${list}\n\nCheck the Low-to-High Project Rate graph or click any card to open its live link.`;
   }
 
   if (query.includes('journey') || query.includes('milestone') || query.includes('timeline') || query.includes('learning')) {

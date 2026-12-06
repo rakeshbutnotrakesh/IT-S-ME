@@ -11,13 +11,10 @@ export const CustomCursor: React.FC = () => {
 
   const smoothX = useSpring(mouseX, { stiffness: 360, damping: 28, mass: 0.4 });
   const smoothY = useSpring(mouseY, { stiffness: 360, damping: 28, mass: 0.4 });
-  const glowX = useSpring(mouseX, { stiffness: 160, damping: 26, mass: 0.8 });
-  const glowY = useSpring(mouseY, { stiffness: 160, damping: 26, mass: 0.8 });
 
   useEffect(() => {
     const isFinePointer = window.matchMedia('(pointer: fine)').matches;
-    const prefersReduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    if (!isFinePointer || prefersReduced) return;
+    if (!isFinePointer) return;
 
     setEnabled(true);
 
@@ -53,23 +50,10 @@ export const CustomCursor: React.FC = () => {
 
   if (!enabled) return null;
 
-  const scale = variant === 'card' ? 2.1 : variant === 'link' ? 1.55 : 1;
+  const scale = variant === 'card' ? 1.8 : variant === 'link' ? 1.45 : 1;
 
   return (
     <div aria-hidden="true" className="pointer-events-none fixed inset-0 z-30 overflow-hidden">
-      <motion.div
-        style={{
-          x: glowX,
-          y: glowY,
-          translateX: '-50%',
-          translateY: '-50%',
-          opacity: visible ? 1 : 0,
-          background:
-            'radial-gradient(circle, var(--accent-tint) 0%, var(--secondary-tint) 38%, transparent 72%)',
-        }}
-        className="w-[420px] h-[420px] rounded-full transition-opacity duration-300"
-      />
-
       <motion.div
         style={{
           x: smoothX,
@@ -84,9 +68,9 @@ export const CustomCursor: React.FC = () => {
         transition={{ duration: 0.16, ease: [0.16, 1, 0.3, 1] }}
         className={`w-5 h-5 rounded-full border transition-colors duration-150 ${
           variant === 'card'
-            ? 'border-[var(--accent)] bg-[var(--accent-tint)]'
+            ? 'border-[var(--accent)]'
             : variant === 'link'
-            ? 'border-[var(--accent-end)] bg-[var(--secondary-tint)]'
+            ? 'border-[var(--secondary)]'
             : 'border-[var(--border-strong)]'
         }`}
       />

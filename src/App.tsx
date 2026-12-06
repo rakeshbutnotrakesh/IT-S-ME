@@ -3,6 +3,7 @@ import { MotionConfig } from 'framer-motion';
 import { useTheme } from './hooks/useTheme';
 import { Navbar } from './components/Navbar';
 import { Hero } from './components/Hero';
+import { EditorialMarquee } from './components/EditorialMarquee';
 import { About } from './components/About';
 import { Projects } from './components/Projects';
 import { Skills } from './components/Skills';
@@ -13,6 +14,8 @@ import { Chatbot } from './components/Chatbot';
 import { ProjectDialog } from './components/ProjectDialog';
 import { ResumeModal } from './components/ResumeModal';
 import { ScrollReveal } from './components/ScrollReveal';
+import { ScrollProgressBar } from './components/ScrollProgressBar';
+import { CustomCursor } from './components/CustomCursor';
 import { ProjectItem } from './data/projects';
 
 export default function App() {
@@ -21,8 +24,11 @@ export default function App() {
   const [resumeOpen, setResumeOpen] = useState<boolean>(false);
 
   return (
-    <MotionConfig reducedMotion="user">
+    <MotionConfig reducedMotion="never">
       <div className="relative min-h-screen bg-[var(--bg-canvas)] text-[var(--text-primary)] transition-colors duration-200">
+        <ScrollProgressBar />
+        <CustomCursor />
+
         <a
           href="#main-content"
           className="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-50 focus:px-4 focus:py-2 focus:rounded-lg focus:text-xs focus:font-mono focus:shadow-lg"
@@ -39,6 +45,7 @@ export default function App() {
 
         <main id="main-content" className="relative z-10">
           <Hero />
+          <EditorialMarquee />
 
           <ScrollReveal direction="up">
             <About />

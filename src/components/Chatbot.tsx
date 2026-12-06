@@ -33,9 +33,10 @@ export const Chatbot: React.FC = () => {
   const activeListenerRef = useRef<{ stop: () => void } | null>(null);
   const inputRef = useRef<HTMLInputElement | null>(null);
 
-  // Freeform dragging state
+  // Freeform dragging state (null = anchored cleanly to bottom-right corner)
   const [position, setPosition] = useState<{ x: number; y: number } | null>(null);
   const [isDragging, setIsDragging] = useState(false);
+  const launcherRef = useRef<HTMLDivElement | null>(null);
   const dragRef = useRef<{
     startX: number;
     startY: number;
@@ -53,21 +54,14 @@ export const Chatbot: React.FC = () => {
     });
   }, []);
 
-  // Initialize position in bottom-right corner safely for mobile (320px+) and desktop
+  // Clamp dragged position on window resize while preserving bottom-right dock when null
   useEffect(() => {
-    const computeDefault = () => ({
-      x: Math.max(12, window.innerWidth - 96),
-      y: Math.max(12, window.innerHeight - 116),
-    });
-
-    setPosition(computeDefault());
-
     const handleResize = () => {
       setPosition((prev) => {
-        if (!prev) return computeDefault();
+        if (!prev) return null;
         return {
-          x: Math.max(12, Math.min(window.innerWidth - 92, prev.x)),
-          y: Math.max(12, Math.min(window.innerHeight - 112, prev.y)),
+          x: Math.max(12, Math.min(window.innerWidth - 96, prev.x)),
+          y: Math.max(12, Math.min(window.innerHeight - 116, prev.y)),
         };
       });
     };
@@ -112,9 +106,10 @@ export const Chatbot: React.FC = () => {
   const handlePointerDown = (e: React.PointerEvent<HTMLDivElement>) => {
     if (e.button !== 0 && e.pointerType === 'mouse') return;
 
+    const rect = launcherRef.current?.getBoundingClientRect();
     const currentPos = position || {
-      x: Math.max(12, window.innerWidth - 96),
-      y: Math.max(12, window.innerHeight - 116),
+      x: rect ? rect.left : Math.max(12, window.innerWidth - 108),
+      y: rect ? rect.top : Math.max(12, window.innerHeight - 124),
     };
 
     dragRef.current = {
@@ -135,8 +130,10 @@ export const Chatbot: React.FC = () => {
         dragRef.current.hasMoved = true;
       }
 
-      const nextX = Math.max(12, Math.min(window.innerWidth - 92, dragRef.current.originX + dx));
-      const nextY = Math.max(12, Math.min(window.innerHeight - 112, dragRef.current.originY + dy));
+      if (!dragRef.current.hasMoved) return;
+
+      const nextX = Math.max(12, Math.min(window.innerWidth - 96, dragRef.current.originX + dx));
+      const nextY = Math.max(12, Math.min(window.innerHeight - 116, dragRef.current.originY + dy));
 
       setPosition({ x: nextX, y: nextY });
     };
@@ -157,10 +154,7 @@ export const Chatbot: React.FC = () => {
 
   const resetRexPosition = (e?: React.MouseEvent) => {
     if (e) e.stopPropagation();
-    setPosition({
-      x: Math.max(12, window.innerWidth - 96),
-      y: Math.max(12, window.innerHeight - 116),
-    });
+    setPosition(null);
   };
 
   const handleSpeakMessage = (msgId: string, text: string) => {
@@ -268,7 +262,7 @@ export const Chatbot: React.FC = () => {
   // Responsive viewport-clamped positioning (works safely from 320px to 1920px)
   const chatCoords = useMemo(() => {
     if (typeof window === 'undefined' || !position) {
-      return { left: undefined, top: undefined, right: '16px', bottom: '104px' };
+      return { left: undefined, top: undefined, right: '16px', bottom: '126px' };
     }
 
     const viewportW = window.innerWidth;
@@ -520,8 +514,9 @@ export const Chatbot: React.FC = () => {
         </div>
       )}
 
-      {/* Draggable Rex Launcher */}
+      {/* Draggable Rex Launcher (Bottom-Right Corner by Default) */}
       <div
+        ref={launcherRef}
         style={{
           position: 'fixed',
           left: position ? `${position.x}px` : undefined,

@@ -26,7 +26,6 @@ export const MagneticButton: React.FC<MagneticButtonProps> = ({
   const handleMouseMove = (e: React.MouseEvent<HTMLDivElement>) => {
     if (typeof window === 'undefined') return;
     if (!window.matchMedia('(pointer: fine)').matches) return;
-    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
 
     const rect = ref.current?.getBoundingClientRect();
     if (!rect) return;

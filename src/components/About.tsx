@@ -1,5 +1,7 @@
 import React from 'react';
 import { portfolioConfig } from '../config/portfolioConfig';
+import { projectsData } from '../data/projects';
+import { AnimatedCounter } from './AnimatedCounter';
 
 export const About: React.FC = () => {
   const details = [
@@ -57,6 +59,29 @@ export const About: React.FC = () => {
                 ))}
               </dl>
             </div>
+          </div>
+        </div>
+
+        {/* Clean Quantitative Proof Strip */}
+        <div className="rounded-xl border border-[var(--border)] bg-[var(--bg-surface)] px-6 py-6 grid grid-cols-1 sm:grid-cols-3 gap-6 sm:gap-0 sm:divide-x sm:divide-[var(--border)]">
+          <div className="sm:pr-6">
+            <AnimatedCounter
+              target={projectsData.length}
+              label="Shipped Apps, Games & Builds"
+            />
+          </div>
+          <div className="sm:px-6">
+            <AnimatedCounter
+              target={9.65}
+              decimals={2}
+              label="Academic SGPA · Swami Vivekananda University"
+            />
+          </div>
+          <div className="sm:pl-6">
+            <AnimatedCounter
+              target={2029}
+              label="Expected BCA Graduation"
+            />
           </div>
         </div>
       </div>

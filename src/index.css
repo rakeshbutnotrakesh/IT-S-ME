@@ -24,6 +24,9 @@
   --accent-text: #315EF5;
   --accent-fg: #FFFFFF;
   --accent-tint: rgba(49, 94, 245, 0.08);
+  --secondary: #0F766E;
+  --secondary-tint: rgba(15, 118, 110, 0.08);
+  --accent-end: #0F766E;
   --nav-bg: rgba(248, 248, 245, 0.9);
   --grid-line: rgba(23, 23, 23, 0.04);
 }
@@ -44,6 +47,9 @@
   --accent-text: #7C9AFF;
   --accent-fg: #111315;
   --accent-tint: rgba(124, 154, 255, 0.12);
+  --secondary: #2DD4BF;
+  --secondary-tint: rgba(45, 212, 191, 0.11);
+  --accent-end: #2DD4BF;
   --nav-bg: rgba(17, 19, 21, 0.9);
   --grid-line: rgba(245, 245, 245, 0.04);
 }
@@ -87,6 +93,42 @@ body {
   text-wrap: balance;
 }
 
+.accent-gradient-bg {
+  background: linear-gradient(90deg, var(--accent), var(--secondary));
+}
+
+.accent-gradient-text {
+  background: linear-gradient(120deg, var(--accent), var(--secondary));
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+@keyframes editorial-marquee {
+  0% {
+    transform: translate3d(0, 0, 0);
+  }
+  100% {
+    transform: translate3d(-50%, 0, 0);
+  }
+}
+
+.animate-editorial-marquee {
+  display: flex;
+  width: max-content;
+  animation: editorial-marquee 34s linear infinite;
+  will-change: transform;
+}
+
+.group:hover .animate-editorial-marquee {
+  animation-play-state: paused;
+}
+
+.marquee-edge-mask {
+  -webkit-mask-image: linear-gradient(to right, transparent, black 8%, black 92%, transparent);
+  mask-image: linear-gradient(to right, transparent, black 8%, black 92%, transparent);
+}
+
 /* Subtle architectural draftsmanship grid for geometric profile placeholder */
 .bg-grid-architect {
   background-size: 32px 32px;
@@ -113,8 +155,7 @@ body {
   transition: transform 180ms cubic-bezier(0.16, 1, 0.3, 1);
 }
 
-.nav-link-underline:hover::after,
-.nav-link-underline[aria-current="location"]::after {
+.nav-link-underline:hover::after {
   transform: scaleX(1);
 }
 
@@ -133,10 +174,4 @@ body {
 
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }
-  *, *::before, *::after {
-    animation-duration: 0.01ms !important;
-    animation-iteration-count: 1 !important;
-    transition-duration: 0.01ms !important;
-    scroll-behavior: auto !important;
-  }
 }

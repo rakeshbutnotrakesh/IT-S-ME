@@ -1,5 +1,6 @@
 import React, { useEffect, useRef } from 'react';
 import { X, ExternalLink, CheckCircle2, Code2, Clock, Info } from 'lucide-react';
+import { AnimatePresence, motion } from 'framer-motion';
 import { ProjectItem } from '../data/projects';
 import { ProjectPreview } from './ProjectPreview';
 
@@ -29,21 +30,29 @@ export const ProjectDialog: React.FC<ProjectDialogProps> = ({ project, onClose }
     };
   }, [project, onClose]);
 
-  if (!project) return null;
-
   return (
-    <div
-      className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-6 md:p-10 bg-black/60 backdrop-blur-sm"
-      onClick={onClose}
-      role="dialog"
-      aria-modal="true"
-      aria-labelledby="project-dialog-title"
-    >
-      <div
-        ref={dialogRef}
-        className="relative w-full max-w-3xl max-h-[90vh] overflow-y-auto bg-[var(--bg-canvas)] border border-[var(--border)] rounded-xl shadow-2xl text-[var(--text-primary)] p-5 sm:p-8 space-y-6 sm:space-y-8"
-        onClick={(e) => e.stopPropagation()}
-      >
+    <AnimatePresence>
+      {project && (
+        <motion.div
+          initial={{ opacity: 0 }}
+          animate={{ opacity: 1 }}
+          exit={{ opacity: 0 }}
+          transition={{ duration: 0.18 }}
+          className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-6 md:p-10 bg-black/60 backdrop-blur-sm"
+          onClick={onClose}
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby="project-dialog-title"
+        >
+          <motion.div
+            ref={dialogRef}
+            initial={{ opacity: 0, scale: 0.96, y: 12 }}
+            animate={{ opacity: 1, scale: 1, y: 0 }}
+            exit={{ opacity: 0, scale: 0.97, y: 8 }}
+            transition={{ duration: 0.24, ease: [0.16, 1, 0.3, 1] }}
+            className="relative w-full max-w-3xl max-h-[90vh] overflow-y-auto bg-[var(--bg-canvas)] border border-[var(--border)] rounded-xl shadow-2xl text-[var(--text-primary)] p-5 sm:p-8 space-y-6 sm:space-y-8"
+            onClick={(e) => e.stopPropagation()}
+          >
         {/* Top Bar with Close */}
         <div className="flex items-start justify-between gap-4 border-b border-[var(--border)] pb-5">
           <div className="space-y-1.5">
@@ -159,7 +168,9 @@ export const ProjectDialog: React.FC<ProjectDialogProps> = ({ project, onClose }
             </div>
           </div>
         </div>
-      </div>
-    </div>
+          </motion.div>
+        </motion.div>
+      )}
+    </AnimatePresence>
   );
 };

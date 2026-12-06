@@ -1,5 +1,18 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" width="100" height="100">
-  <rect width="100" height="100" rx="18" fill="#171717" />
-  <rect x="4" y="4" width="92" height="92" rx="14" fill="none" stroke="#262A2E" stroke-width="2" />
-  <text x="50" y="61" text-anchor="middle" fill="#F8F8F5" font-family="system-ui, -apple-system, sans-serif" font-size="30" font-weight="800" letter-spacing="-1">RKM<tspan fill="#315EF5">.</tspan></text>
+  <defs>
+    <linearGradient id="rLeg" x1="42" y1="52" x2="74" y2="78" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#315EF5" />
+      <stop offset="100%" stop-color="#2DD4BF" />
+    </linearGradient>
+    <radialGradient id="rGlow" cx="50%" cy="55%" r="50%">
+      <stop offset="0%" stop-color="#315EF5" stop-opacity="0.4" />
+      <stop offset="100%" stop-color="#315EF5" stop-opacity="0" />
+    </radialGradient>
+  </defs>
+  <rect width="100" height="100" rx="26" fill="#121518" />
+  <rect x="2.5" y="2.5" width="95" height="95" rx="23.5" fill="none" stroke="#2D343D" stroke-width="2.5" />
+  <circle cx="50" cy="54" r="34" fill="url(#rGlow)" />
+
+  <path d="M 31 74 V 26 H 51.5 C 62 26 68 31.5 68 40.5 C 68 49.5 62 55 51.5 55 H 31" fill="none" stroke="#F8F8F5" stroke-width="8.5" stroke-linecap="round" stroke-linejoin="round" />
+  <path d="M 47.5 55 L 69 74" fill="none" stroke="url(#rLeg)" stroke-width="9" stroke-linecap="round" stroke-linejoin="round" />
 </svg>

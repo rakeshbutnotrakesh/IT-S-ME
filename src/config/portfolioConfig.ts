@@ -1,10 +1,15 @@
 export type ProjectStatus = 'Live' | 'In Development' | 'Experimental' | 'Planned';
 
+export type ProjectFilterGroup = 'Live Projects' | 'Games' | 'Portfolio Designs' | 'Experimental';
+
 export interface ProjectConfigItem {
   id: string;
   indexNumber: string;
   name: string;
   category: string;
+  filterGroup: ProjectFilterGroup;
+  rating: number; // 1–100 progression/complexity score for Low -> High chart
+  ratingTier: 'Starter' | 'Core' | 'Advanced' | 'Flagship';
   description: string;
   detailedOverview?: string;
   techStack: string[];
@@ -13,7 +18,18 @@ export interface ProjectConfigItem {
   liveUrl?: string;
   demoNote?: string;
   highlights: string[];
-  previewType: 'portfolio' | 'fileforge' | 'civicdesk' | 'lifeos' | 'cybersafe' | 'n8n';
+  previewType:
+    | 'portfolio'
+    | 'portfolioAlt'
+    | 'fileforge'
+    | 'monevo'
+    | 'vault'
+    | 'civicdesk'
+    | 'lifeos'
+    | 'cybersafe'
+    | 'algovision'
+    | 'game'
+    | 'n8n';
 }
 
 export interface CertificationOrAchievement {
@@ -31,13 +47,12 @@ export interface CertificationOrAchievement {
  * ============================================================================
  * CENTRAL PORTFOLIO CONFIGURATION — EDIT HERE TO UPDATE PROFILE & LINKS
  * ============================================================================
- * Editable fields for email, LinkedIn, Formspree endpoint, and resume PDF.
  */
 export const portfolioConfig = {
   meta: {
     siteTitle: 'Rakesh Kumar Mondal | Software Developer Portfolio',
     siteDescription:
-      'Portfolio of Rakesh Kumar Mondal, a BCA student building practical web applications, browser security utilities, and workflow automation systems.',
+      'Portfolio of Rakesh Kumar Mondal, a BCA student building practical web applications, browser security utilities, games, and workflow automation systems.',
     canonicalUrl: 'https://portfolio-two-puce-hj49ocwerj.vercel.app/',
     lastUpdated: '2026',
   },
@@ -87,33 +102,231 @@ export const portfolioConfig = {
   },
 
   contact: {
-    // Editable email & LinkedIn profile configuration
     email: 'rakeshkumarmondal51@gmail.com',
     githubUsername: 'rakeshbutnotrakesh',
     githubUrl: 'https://github.com/rakeshbutnotrakesh',
     linkedinUrl: 'https://www.linkedin.com/in/rakesh-kumar-mondal-0a46b236b/',
     portfolioUrl: 'https://portfolio-two-puce-hj49ocwerj.vercel.app/',
-    // Optional Formspree endpoint (leave placeholder if no backend email service is connected)
     formspreeEndpoint: '[YOUR_FORMSPREE_ENDPOINT]',
-    // Static PDF path checked dynamically before showing "Download Resume" in Hero
     resumePdfPath: '/resume.pdf',
   },
 
   github: {
-    pinnedRepos: ['CyberSafe', 'LifeOS', 'FileForge', 'CivicDesk'],
+    pinnedRepos: ['CyberSafe', 'LifeOS', 'FileForge', 'CivicDesk', 'AlgoVision', 'Vault'],
     maxReposToShow: 6,
   },
 
   featuredProjects: [
     {
-      id: 'personal-portfolio',
+      id: 'fileforge',
       indexNumber: '01',
-      name: 'Personal Developer Portfolio',
-      category: 'Web Application',
+      name: 'FileForge',
+      category: 'Live Project · Utility',
+      filterGroup: 'Live Projects',
+      rating: 86,
+      ratingTier: 'Advanced',
       description:
-        'A personal website showcasing my development journey, technical interests and projects.',
+        'An all-in-one client-side file conversion and passport photo processing application.',
       detailedOverview:
-        'A minimalist editorial portfolio built with React, TypeScript, and Tailwind CSS, featuring clean typography, light/dark theme persistence, interactive project modals, and static HTML prerendering for search engines.',
+        'A client-side utility focused on formatting images, resizing dimensions, and preparing passport-ready photos directly inside the browser using Canvas and modern Web APIs.',
+      techStack: ['React', 'TypeScript', 'Canvas API', 'Vite'],
+      status: 'Live',
+      liveUrl: 'https://fileforge-jet.vercel.app/',
+      highlights: [
+        'Browser-local image resizing and cropping without external uploads',
+        'Passport-size aspect ratio presets and print formatting helpers',
+        'Clean modular workspace built with TypeScript',
+      ],
+      previewType: 'fileforge',
+    },
+    {
+      id: 'monevo',
+      indexNumber: '02',
+      name: 'Monevo',
+      category: 'Live Project · Finance',
+      filterGroup: 'Live Projects',
+      rating: 74,
+      ratingTier: 'Core',
+      description:
+        'Personal finance and expense tracking web app for clear spending visibility and budgeting.',
+      detailedOverview:
+        'A responsive financial tracker built to log income and expenses, group spending categories, and review monthly balance trends inside a lightweight local interface.',
+      techStack: ['React', 'TypeScript', 'Tailwind CSS', 'LocalStorage'],
+      status: 'Live',
+      liveUrl: 'https://monevo-rho.vercel.app/',
+      highlights: [
+        'Structured income and category expense tracking',
+        'Real-time balance calculations and budget overview',
+        'Fast local persistence with clean minimal typography',
+      ],
+      previewType: 'monevo',
+    },
+    {
+      id: 'vault',
+      indexNumber: '03',
+      name: 'Vault',
+      category: 'Live Project · Security',
+      filterGroup: 'Live Projects',
+      rating: 88,
+      ratingTier: 'Advanced',
+      description:
+        'Browser-local encrypted storage for private notes, developer snippets, and credentials.',
+      detailedOverview:
+        'A privacy-first web utility leveraging browser Web Crypto API primitives so sensitive snippets stay encrypted locally on the user device.',
+      techStack: ['React', 'TypeScript', 'Web Crypto API', 'Tailwind CSS'],
+      status: 'Live',
+      liveUrl: 'https://vault-ruby-theta.vercel.app/',
+      highlights: [
+        'AES-GCM encryption executed directly in the browser',
+        'Zero external server storage or network telemetry',
+        'Clean quick-copy interface for developer snippets',
+      ],
+      previewType: 'vault',
+    },
+    {
+      id: 'cybersafe',
+      indexNumber: '04',
+      name: 'CyberSafe',
+      category: 'Live Project · Security',
+      filterGroup: 'Live Projects',
+      rating: 92,
+      ratingTier: 'Flagship',
+      description:
+        'A browser-based cybersecurity toolkit featuring password analysis, URL analysis and file hashing.',
+      detailedOverview:
+        'An educational security toolkit utilizing the native browser Web Crypto API for local SHA-256 checksum computation, password entropy evaluation, and structured URL pattern inspection.',
+      techStack: ['React', 'TypeScript', 'Web Crypto API', 'Tailwind CSS'],
+      status: 'Live',
+      liveUrl: 'https://cybersafe-eosin-five.vercel.app/',
+      highlights: [
+        'Client-side SHA-256 file checksum calculation',
+        'Real-time password strength and entropy feedback',
+        'URL component breakdown and inspection tools',
+      ],
+      previewType: 'cybersafe',
+    },
+    {
+      id: 'lifeos',
+      indexNumber: '05',
+      name: 'LifeOS',
+      category: 'Live Project · Productivity',
+      filterGroup: 'Live Projects',
+      rating: 82,
+      ratingTier: 'Advanced',
+      description:
+        'A personal productivity platform for managing tasks, studies, habits and finances.',
+      detailedOverview:
+        'A unified daily organizer designed to track study plans, daily tasks, habit streaks, and personal expense records within a single local-first workspace.',
+      techStack: ['React', 'TypeScript', 'Tailwind CSS', 'LocalStorage'],
+      status: 'Live',
+      liveUrl: 'https://lifeos-puce-theta.vercel.app/',
+      highlights: [
+        'Consolidated task management, study planning, and habit tracking',
+        'Personal expense logging and milestone overview',
+        'Fast local persistence in browser storage',
+      ],
+      previewType: 'lifeos',
+    },
+    {
+      id: 'civicdesk',
+      indexNumber: '06',
+      name: 'CivicDesk',
+      category: 'Live Project · Civic Tech',
+      filterGroup: 'Live Projects',
+      rating: 78,
+      ratingTier: 'Core',
+      description:
+        'A local community issue management platform for reporting and tracking neighbourhood problems.',
+      detailedOverview:
+        'A civic reporting application structured to help residents log neighborhood issues, assign categories and priority levels, and follow resolution states in one organized interface.',
+      techStack: ['React', 'TypeScript', 'Tailwind CSS', 'LocalStorage'],
+      status: 'Live',
+      liveUrl: 'https://civicdesk-gamma.vercel.app/',
+      highlights: [
+        'Category filtering and issue priority classification',
+        'Structured status tracking for neighborhood maintenance',
+        'Responsive interface across mobile and desktop screens',
+      ],
+      previewType: 'civicdesk',
+    },
+    {
+      id: 'algovision',
+      indexNumber: '07',
+      name: 'AlgoVision',
+      category: 'Live Project · DSA',
+      filterGroup: 'Live Projects',
+      rating: 95,
+      ratingTier: 'Flagship',
+      description:
+        'Interactive sorting and graph pathfinding visualizer with live step controls and operation tracking.',
+      detailedOverview:
+        'An educational computer science visualization lab demonstrating classic sorting algorithms and grid pathfinding heuristics in real time.',
+      techStack: ['React', 'TypeScript', 'Canvas API', 'Algorithms'],
+      status: 'Live',
+      liveUrl: 'https://algovision-sand.vercel.app/',
+      highlights: [
+        'Animated sorting algorithms with adjustable execution speed',
+        'Interactive pathfinding grids for shortest-path exploration',
+        'Live step and comparison telemetry',
+      ],
+      previewType: 'algovision',
+    },
+    {
+      id: 'blackzone',
+      indexNumber: '08',
+      name: 'BlackZone',
+      category: 'Game · Browser Play',
+      filterGroup: 'Games',
+      rating: 68,
+      ratingTier: 'Core',
+      description:
+        'Interactive browser game focused on tactical reflexes, scoring progression, and smooth canvas controls.',
+      detailedOverview:
+        'A browser-native web game deployed on Vercel with responsive controls, real-time game loop updates, and arcade score tracking.',
+      techStack: ['JavaScript', 'HTML5 Canvas', 'CSS', 'Vercel'],
+      status: 'Live',
+      liveUrl: 'https://blackzone-topaz.vercel.app/',
+      highlights: [
+        'Smooth browser frame-loop rendering and responsive controls',
+        'Dynamic difficulty pacing and live score tracking',
+        'Instant zero-install play across desktop and mobile',
+      ],
+      previewType: 'game',
+    },
+    {
+      id: 'shadow',
+      indexNumber: '09',
+      name: 'Shadow',
+      category: 'Game · Browser Play',
+      filterGroup: 'Games',
+      rating: 62,
+      ratingTier: 'Starter',
+      description:
+        'Atmospheric browser game built for quick interactive sessions and responsive keyboard/touch play.',
+      detailedOverview:
+        'An interactive web game experiment exploring atmospheric staging, player movement physics, and lightweight browser rendering.',
+      techStack: ['JavaScript', 'HTML5', 'CSS', 'Vercel'],
+      status: 'Live',
+      liveUrl: 'https://shadow-mu-teal.vercel.app/',
+      highlights: [
+        'Responsive browser movement and collision mechanics',
+        'Lightweight asset footprint with instant load time',
+        'Deployed live on Vercel for immediate play',
+      ],
+      previewType: 'game',
+    },
+    {
+      id: 'personal-portfolio',
+      indexNumber: '10',
+      name: 'Portfolio Design v1',
+      category: 'Portfolio Design',
+      filterGroup: 'Portfolio Designs',
+      rating: 54,
+      ratingTier: 'Starter',
+      description:
+        'Swiss-minimalist developer portfolio showcasing projects, skills, and learning milestones.',
+      detailedOverview:
+        'A minimalist editorial portfolio built with React, TypeScript, and Tailwind CSS, featuring clean typography, light/dark theme persistence, interactive project modals, and static HTML prerendering.',
       techStack: ['React', 'TypeScript', 'Tailwind CSS', 'Vite'],
       status: 'Live',
       liveUrl: 'https://portfolio-two-puce-hj49ocwerj.vercel.app/',
@@ -125,86 +338,35 @@ export const portfolioConfig = {
       previewType: 'portfolio',
     },
     {
-      id: 'fileforge',
-      indexNumber: '02',
-      name: 'FileForge',
-      category: 'Browser Utility',
+      id: 'portfolio-rakesh-edition',
+      indexNumber: '11',
+      name: 'Portfolio Design v2',
+      category: 'Portfolio Design',
+      filterGroup: 'Portfolio Designs',
+      rating: 58,
+      ratingTier: 'Starter',
       description:
-        'An all-in-one file conversion and passport photo processing application.',
+        'Alternative personal portfolio edition exploring a distinct layout, section flow, and visual identity.',
       detailedOverview:
-        'A client-side utility focused on formatting images, resizing dimensions, and preparing passport-ready photos directly inside the browser using Canvas and modern Web APIs.',
-      techStack: ['React', 'TypeScript', 'Canvas API', 'Vite'],
-      status: 'In Development',
-      liveUrl: 'https://fileforge-jet.vercel.app/',
+        'A second live portfolio design iteration deployed on Vercel to experiment with visual hierarchy, section pacing, and personal branding.',
+      techStack: ['React', 'TypeScript', 'Tailwind CSS', 'Vercel'],
+      status: 'Live',
+      liveUrl: 'https://rakesh-kumar-mondal.vercel.app/',
       highlights: [
-        'Browser-local image resizing and cropping without external uploads',
-        'Passport-size aspect ratio presets and print formatting helpers',
-        'Clean modular workspace built with TypeScript',
+        'Distinct visual architecture and section composition',
+        'Responsive desktop and mobile layout adaptation',
+        'Hosted live on Vercel at rakesh-kumar-mondal.vercel.app',
       ],
-      previewType: 'fileforge',
-    },
-    {
-      id: 'civicdesk',
-      indexNumber: '03',
-      name: 'CivicDesk',
-      category: 'Civic Web App',
-      description:
-        'A local community issue management platform for reporting and tracking neighbourhood problems.',
-      detailedOverview:
-        'A civic reporting application structured to help residents log neighborhood issues, assign categories and priority levels, and follow resolution states in one organized interface.',
-      techStack: ['React', 'TypeScript', 'Tailwind CSS', 'LocalStorage'],
-      status: 'In Development',
-      liveUrl: 'https://civicdesk-gamma.vercel.app/',
-      highlights: [
-        'Category filtering and issue priority classification',
-        'Structured status tracking for neighborhood maintenance',
-        'Responsive interface across mobile and desktop screens',
-      ],
-      previewType: 'civicdesk',
-    },
-    {
-      id: 'lifeos',
-      indexNumber: '04',
-      name: 'LifeOS',
-      category: 'Productivity',
-      description:
-        'A personal productivity platform for managing tasks, studies, habits and finances.',
-      detailedOverview:
-        'A unified daily organizer designed to track study plans, daily tasks, habit streaks, and personal expense records within a single local-first workspace.',
-      techStack: ['React', 'TypeScript', 'Tailwind CSS', 'LocalStorage'],
-      status: 'In Development',
-      liveUrl: 'https://lifeos-puce-theta.vercel.app/',
-      highlights: [
-        'Consolidated task management, study planning, and habit tracking',
-        'Personal expense logging and milestone overview',
-        'Fast local persistence in browser storage',
-      ],
-      previewType: 'lifeos',
-    },
-    {
-      id: 'cybersafe',
-      indexNumber: '05',
-      name: 'CyberSafe',
-      category: 'Security Utility',
-      description:
-        'A browser-based cybersecurity toolkit featuring password analysis, URL analysis and file hashing.',
-      detailedOverview:
-        'An educational security toolkit utilizing the native browser Web Crypto API for local SHA-256 checksum computation, password entropy evaluation, and structured URL pattern inspection.',
-      techStack: ['React', 'TypeScript', 'Web Crypto API', 'Tailwind CSS'],
-      status: 'In Development',
-      liveUrl: 'https://cybersafe-eosin-five.vercel.app/',
-      highlights: [
-        'Client-side SHA-256 file checksum calculation',
-        'Real-time password strength and entropy feedback',
-        'URL component breakdown and inspection tools',
-      ],
-      previewType: 'cybersafe',
+      previewType: 'portfolioAlt',
     },
     {
       id: 'n8n-automation-workflows',
-      indexNumber: '06',
+      indexNumber: '12',
       name: 'n8n Automation Workflows',
       category: 'Workflow Automation',
+      filterGroup: 'Experimental',
+      rating: 90,
+      ratingTier: 'Flagship',
       description:
         'Practical workflow automation experiments using n8n, Docker and related technologies.',
       detailedOverview:
@@ -234,12 +396,12 @@ export const portfolioConfig = {
     },
     {
       id: 'practical-builds',
-      metric: '6 Projects',
-      title: 'Web Applications & Automation Lab',
+      metric: '11+ Live',
+      title: 'Web Applications, Games & Automation Lab',
       issuer: 'Independent Learning',
       year: '2025 – 2026',
       description:
-        'Hands-on software projects spanning web utilities, security tooling, community issue tracking, and n8n workflow automation.',
+        'Hands-on software projects spanning web utilities, finance, security tooling, browser games, portfolio designs, and n8n workflow automation.',
       badge: 'Practical Building',
     },
   ] as CertificationOrAchievement[],

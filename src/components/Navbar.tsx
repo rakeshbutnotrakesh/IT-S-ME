@@ -1,6 +1,8 @@
 import React, { useState, useEffect } from 'react';
-import { Menu, X, Sun, Moon, FileText } from 'lucide-react';
+import { Command, Sun, Moon } from 'lucide-react';
+import { AnimatePresence, motion } from 'framer-motion';
 import { CommandPalette } from './CommandPalette';
+import { BrandLogo } from './BrandLogo';
 
 interface NavbarProps {
   isDark: boolean;
@@ -8,30 +10,31 @@ interface NavbarProps {
   onOpenResume: () => void;
 }
 
-const NAV_LINKS = [
-  { label: 'Home', href: '#home', id: 'home' },
-  { label: 'About', href: '#about', id: 'about' },
-  { label: 'Projects', href: '#projects', id: 'projects' },
-  { label: 'Skills', href: '#skills', id: 'skills' },
-  { label: 'Contact', href: '#contact', id: 'contact' },
-];
+const SECTION_LABELS: Record<string, string> = {
+  home: 'Home',
+  about: 'About',
+  projects: 'Projects',
+  skills: 'Skills',
+  timeline: 'Learning',
+  contact: 'Contact',
+};
 
 export const Navbar: React.FC<NavbarProps> = ({
   isDark,
   onToggleTheme,
   onOpenResume,
 }) => {
-  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [commandPaletteOpen, setCommandPaletteOpen] = useState(false);
   const [activeSection, setActiveSection] = useState('home');
   const [scrolled, setScrolled] = useState(false);
+  const [islandHovered, setIslandHovered] = useState(false);
 
   useEffect(() => {
     const handleScroll = () => {
-      setScrolled(window.scrollY > 16);
+      setScrolled(window.scrollY > 24);
 
       const sections = ['home', 'about', 'projects', 'skills', 'timeline', 'contact'];
-      const scrollPosition = window.scrollY + 130;
+      const scrollPosition = window.scrollY + 140;
 
       for (const section of sections) {
         const el = document.getElementById(section);
@@ -39,7 +42,7 @@ export const Navbar: React.FC<NavbarProps> = ({
           const top = el.offsetTop;
           const height = el.offsetHeight;
           if (scrollPosition >= top && scrollPosition < top + height) {
-            setActiveSection(section === 'timeline' ? 'skills' : section);
+            setActiveSection(section);
             break;
           }
         }
@@ -57,133 +60,97 @@ export const Navbar: React.FC<NavbarProps> = ({
         e.preventDefault();
         setCommandPaletteOpen((prev) => !prev);
       }
-      if (e.key === 'Escape' && mobileMenuOpen) {
-        setMobileMenuOpen(false);
-      }
     };
     window.addEventListener('keydown', handleKeyDown);
     return () => window.removeEventListener('keydown', handleKeyDown);
-  }, [mobileMenuOpen]);
+  }, []);
 
   const handleOpenRex = () => {
     window.dispatchEvent(new CustomEvent('open-rex-chat'));
   };
 
+  const activeLabel = SECTION_LABELS[activeSection] || 'Home';
+  const islandCompact = scrolled && !islandHovered;
+
   return (
     <>
-      <header
-        className={`sticky top-0 z-40 transition-colors duration-200 ${
-          scrolled
-            ? 'border-b border-[var(--border)] backdrop-blur-md'
-            : 'border-b border-transparent bg-transparent'
-        }`}
-        style={{ backgroundColor: scrolled ? 'var(--nav-bg)' : 'transparent' }}
-      >
-        <div className="max-w-[1120px] mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-6">
-          {/* Left: Minimal Monogram Logo */}
-          <a
-            href="#home"
-            className="min-h-[44px] inline-flex items-center font-heading font-extrabold text-lg sm:text-xl tracking-tight text-[var(--text-primary)] whitespace-nowrap shrink-0"
-            aria-label="Rakesh Kumar Mondal — Home"
-          >
-            <span>RKM</span>
-            <span className="text-[var(--accent)]">.</span>
-          </a>
-
-          {/* Center / Right: Navigation Links */}
-          <nav aria-label="Primary Navigation" className="hidden md:flex items-center gap-7">
-            {NAV_LINKS.map((link) => {
-              const isActive = activeSection === link.id;
-              return (
-                <a
-                  key={link.id}
-                  href={link.href}
-                  aria-current={isActive ? 'location' : undefined}
-                  className={`nav-link-underline min-h-[44px] inline-flex items-center text-sm font-medium transition-colors duration-150 whitespace-nowrap shrink-0 ${
-                    isActive
-                      ? 'text-[var(--text-primary)]'
-                      : 'text-[var(--text-muted)] hover:text-[var(--text-primary)]'
-                  }`}
-                >
-                  {link.label}
-                </a>
-              );
-            })}
-          </nav>
-
-          {/* Right Controls: Resume Button, Theme Switcher & Mobile Menu */}
-          <div className="flex items-center gap-2 shrink-0">
-            <button
-              type="button"
-              onClick={onOpenResume}
-              className="hidden sm:inline-flex min-h-[40px] px-3.5 py-2 rounded-lg border border-[var(--border)] bg-[var(--bg-surface)] text-xs font-medium text-[var(--text-primary)] hover:border-[var(--accent)] transition-colors duration-150 items-center gap-1.5 cursor-pointer whitespace-nowrap"
-            >
-              <FileText className="w-3.5 h-3.5 text-[var(--accent)]" />
-              <span>Resume</span>
-            </button>
-
-            <button
-              type="button"
-              onClick={onToggleTheme}
-              className="min-w-[44px] min-h-[44px] inline-flex items-center justify-center rounded-lg border border-[var(--border)] bg-[var(--bg-surface)] text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:border-[var(--border-strong)] transition-colors duration-150 cursor-pointer"
-              title={isDark ? 'Switch to Light Mode' : 'Switch to Dark Mode'}
-              aria-label={isDark ? 'Switch to Light Mode' : 'Switch to Dark Mode'}
-            >
-              {isDark ? <Sun className="w-4 h-4" /> : <Moon className="w-4 h-4" />}
-            </button>
-
-            <button
-              type="button"
-              onClick={() => setMobileMenuOpen((prev) => !prev)}
-              className="md:hidden min-w-[44px] min-h-[44px] inline-flex items-center justify-center rounded-lg border border-[var(--border)] bg-[var(--bg-surface)] text-[var(--text-primary)] transition-colors duration-150 cursor-pointer"
-              aria-label={mobileMenuOpen ? 'Close navigation menu' : 'Open navigation menu'}
-              aria-expanded={mobileMenuOpen}
-            >
-              {mobileMenuOpen ? <X className="w-5 h-5" /> : <Menu className="w-5 h-5" />}
-            </button>
-          </div>
-        </div>
-
-        {/* Responsive Mobile Navigation Drawer */}
-        <div
-          className={`md:hidden overflow-hidden border-t border-[var(--border)] transition-all duration-200 ease-out ${
-            mobileMenuOpen ? 'max-h-[420px] opacity-100' : 'max-h-0 opacity-0 pointer-events-none border-t-transparent'
+      <header className="sticky top-3 sm:top-4 z-40 px-3 sm:px-6 pointer-events-none">
+        {/* Dynamic Island Container */}
+        <motion.div
+          onMouseEnter={() => setIslandHovered(true)}
+          onMouseLeave={() => setIslandHovered(false)}
+          animate={{
+            scale: islandHovered ? 1.015 : 1,
+          }}
+          transition={{ type: 'spring', stiffness: 360, damping: 28 }}
+          className={`pointer-events-auto mx-auto rounded-full transition-[max-width,padding,background-color,box-shadow] duration-300 ease-[cubic-bezier(0.16,1,0.3,1)] border backdrop-blur-xl ${
+            islandCompact ? 'max-w-[340px]' : 'max-w-[390px]'
+          } ${
+            isDark
+              ? 'bg-[#131619]/92 border-[#2C3138] shadow-[0_14px_38px_-12px_rgba(0,0,0,0.72),0_0_0_1px_rgba(255,255,255,0.03)]'
+              : 'bg-white/88 border-[var(--border-strong)] shadow-[0_12px_32px_-12px_rgba(23,23,23,0.16),0_2px_8px_-2px_rgba(23,23,23,0.06)]'
           }`}
-          style={{ backgroundColor: 'var(--bg-canvas)' }}
         >
-          <nav aria-label="Mobile Navigation" className="max-w-[1120px] mx-auto px-4 py-4 flex flex-col gap-1">
-            {NAV_LINKS.map((link) => {
-              const isActive = activeSection === link.id;
-              return (
-                <a
-                  key={link.id}
-                  href={link.href}
-                  aria-current={isActive ? 'location' : undefined}
-                  onClick={() => setMobileMenuOpen(false)}
-                  className={`min-h-[44px] px-3 rounded-lg flex items-center text-sm font-medium transition-colors duration-150 ${
-                    isActive
-                      ? 'bg-[var(--accent-tint)] text-[var(--accent)] font-semibold'
-                      : 'text-[var(--text-secondary)] hover:bg-[var(--bg-surface)] hover:text-[var(--text-primary)]'
-                  }`}
-                >
-                  {link.label}
-                </a>
-              );
-            })}
+          {/* Main Dynamic Island Pill Bar */}
+          <div
+            className={`flex items-center justify-between gap-3 transition-[height,padding] duration-300 ease-[cubic-bezier(0.16,1,0.3,1)] ${
+              islandCompact ? 'h-12 px-2.5 sm:px-3' : 'h-14 px-3 sm:px-3.5'
+            }`}
+          >
+            {/* Left: Bespoke Monogram Logo + Live Morphing Section Indicator */}
+            <div className="flex items-center gap-2.5 min-w-0">
+              <a
+                href="#home"
+                className="min-h-[38px] pl-0.5 pr-1 inline-flex items-center text-base whitespace-nowrap shrink-0"
+                aria-label="Rakesh Kumar Mondal — Home"
+              >
+                <BrandLogo size={islandCompact ? 'sm' : 'md'} />
+              </a>
 
-            <button
-              type="button"
-              onClick={() => {
-                setMobileMenuOpen(false);
-                onOpenResume();
-              }}
-              className="mt-2 min-h-[44px] px-3 rounded-lg border border-[var(--border)] bg-[var(--bg-surface)] flex items-center gap-2 text-sm font-medium text-[var(--text-primary)] cursor-pointer"
-            >
-              <FileText className="w-4 h-4 text-[var(--accent)]" />
-              <span>Resume</span>
-            </button>
-          </nav>
-        </div>
+              <div className="h-3.5 w-px bg-[var(--border)] shrink-0" aria-hidden="true" />
+
+              <div className="overflow-hidden min-w-[58px]">
+                <AnimatePresence mode="wait" initial={false}>
+                  <motion.span
+                    key={activeLabel}
+                    initial={{ opacity: 0, y: 6 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    exit={{ opacity: 0, y: -6 }}
+                    transition={{ duration: 0.18, ease: [0.16, 1, 0.3, 1] }}
+                    className="block font-mono text-[11px] font-medium text-[var(--text-secondary)] whitespace-nowrap"
+                  >
+                    {activeLabel}
+                  </motion.span>
+                </AnimatePresence>
+              </div>
+            </div>
+
+            {/* Right: Minimalistic Command Button + Theme Toggle */}
+            <div className="flex items-center gap-1.5 shrink-0">
+              <button
+                type="button"
+                onClick={() => setCommandPaletteOpen(true)}
+                aria-haspopup="dialog"
+                aria-expanded={commandPaletteOpen}
+                title="Command Menu (⌘K)"
+                aria-label="Open navigation command menu"
+                className="w-9 h-9 inline-flex items-center justify-center rounded-full border border-[var(--border)] bg-[var(--bg-canvas)]/90 text-[var(--text-secondary)] hover:text-[var(--accent)] hover:border-[var(--accent)] active:scale-[0.96] transition-all duration-150 cursor-pointer shrink-0"
+              >
+                <Command className="w-4 h-4" />
+              </button>
+
+              <button
+                type="button"
+                onClick={onToggleTheme}
+                className="w-9 h-9 inline-flex items-center justify-center rounded-full border border-[var(--border)] bg-[var(--bg-canvas)]/90 text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:border-[var(--border-strong)] active:scale-[0.96] transition-all duration-150 cursor-pointer shrink-0"
+                title={isDark ? 'Switch to Light Mode' : 'Switch to Dark Mode'}
+                aria-label={isDark ? 'Switch to Light Mode' : 'Switch to Dark Mode'}
+              >
+                {isDark ? <Sun className="w-4 h-4" /> : <Moon className="w-4 h-4" />}
+              </button>
+            </div>
+          </div>
+        </motion.div>
       </header>
 
       <CommandPalette
@@ -193,6 +160,7 @@ export const Navbar: React.FC<NavbarProps> = ({
         onOpenResume={onOpenResume}
         onToggleTheme={onToggleTheme}
         isDark={isDark}
+        activeSection={activeSection}
       />
     </>
   );
