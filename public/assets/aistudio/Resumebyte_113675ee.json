@@ -1,0 +1,704 @@
+{
+  "name": "Resumebyte",
+  "nodes": [
+    {
+      "parameters": {
+        "formTitle": "SVU",
+        "formFields": {
+          "values": [
+            {
+              "fieldLabel": "Name",
+              "placeholder": "Enter Your name"
+            },
+            {
+              "fieldLabel": "Email",
+              "fieldType": "email",
+              "placeholder": "Enter your email"
+            },
+            {
+              "fieldLabel": "Phone ",
+              "fieldType": "number",
+              "placeholder": "Phone number"
+            },
+            {
+              "fieldLabel": "Role",
+              "fieldType": "dropdown",
+              "fieldOptions": {
+                "values": [
+                  {
+                    "option": "HR"
+                  },
+                  {
+                    "option": "DM"
+                  },
+                  {
+                    "option": "MD"
+                  },
+                  {
+                    "option": "Employee"
+                  },
+                  {
+                    "option": "Intern"
+                  }
+                ]
+              }
+            },
+            {
+              "fieldLabel": "Resume",
+              "fieldType": "file"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.formTrigger",
+      "typeVersion": 2.6,
+      "position": [
+        -752,
+        512
+      ],
+      "id": "8547c54a-e316-493e-9578-ad28813ca5c7",
+      "name": "On form submission",
+      "webhookId": "d06efa46-46b9-470a-965d-82c55c734acf"
+    },
+    {
+      "parameters": {
+        "operation": "pdf",
+        "binaryPropertyName": "Resume",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.extractFromFile",
+      "typeVersion": 1.1,
+      "position": [
+        -544,
+        512
+      ],
+      "id": "1361de0f-042b-4b8d-ace1-7fff13235aca",
+      "name": "Extract from File"
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "=You are an AI Resume Screening and Recruitment Assistant.\n\nAnalyze the candidate's resume and evaluate it against the requirements of the target job/internship.\n\n### SCORING SYSTEM — 100 POINTS\n\n1. Skills Match — 30 points\n\n   * Required technical skills\n   * Relevant tools and technologies\n   * Programming languages\n\n2. Education — 15 points\n\n   * Relevant degree\n   * Academic performance\n   * Required educational qualification\n\n3. Projects — 20 points\n\n   * Relevant projects\n   * Technical complexity\n   * Practical implementation\n\n4. Experience — 15 points\n\n   * Internship\n   * Work experience\n   * Relevant practical exposure\n\n5. Certifications — 10 points\n\n   * Relevant certifications\n   * Industry-recognized courses\n\n6. Resume Quality — 10 points\n\n   * Clear structure\n   * ATS-friendly content\n   * Professional language\n   * Relevant information\n\n### DECISION RULE\n\n* Score 70–100 → PASS\n* Score 50–69 → REVIEW\n* Score 0–49 → REJECT\n\nDo NOT invent or assume information that is not present in the resume.\n\n### OUTPUT FORMAT\n\nReturn ONLY valid JSON:\n\n{\n\"candidate_name\": \"Name\",\n\"score\": 0,\n\"decision\": \"PASS\",\n\"skills_score\": 0,\n\"education_score\": 0,\n\"projects_score\": 0,\n\"experience_score\": 0,\n\"certifications_score\": 0,\n\"resume_quality_score\": 0,\n\"strengths\": [\n\"strength 1\",\n\"strength 2\"\n],\n\"weaknesses\": [\n\"weakness 1\",\n\"weakness 2\"\n],\n\"missing_skills\": [\n\"skill 1\",\n\"skill 2\"\n],\n\"reason\": \"Short explanation for the final decision\"\n}\n\nThe total score MUST equal the sum of all category scores and MUST be between 0 and 100.\n\nCandidate Resume:\n{{ $json.text }}\n",
+        "batching": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.chainLlm",
+      "typeVersion": 1.9,
+      "position": [
+        -432,
+        144
+      ],
+      "id": "f0d174f0-5891-4809-87ab-5cedd18c09bc",
+      "name": "Basic LLM Chain"
+    },
+    {
+      "parameters": {
+        "model": "openai/gpt-oss-20b",
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatGroq",
+      "typeVersion": 1,
+      "position": [
+        -144,
+        384
+      ],
+      "id": "5d01bb68-14ce-48b0-a585-c5f943d4f152",
+      "name": "Groq Chat Model",
+      "credentials": {
+        "groqApi": {
+          "id": "eUx2Gk6QB3vvR7Um",
+          "name": "Groq account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 3
+          },
+          "conditions": [
+            {
+              "id": "screening-pass-condition",
+              "leftValue": "={{ $json.result }}",
+              "rightValue": "PASS",
+              "operator": {
+                "type": "string",
+                "operation": "equals"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.3,
+      "position": [
+        32,
+        144
+      ],
+      "id": "9aa0e424-1f80-47ec-b692-eb955f825235",
+      "name": "If"
+    },
+    {
+      "parameters": {
+        "jsCode": "// Parse the JSON returned by the LLM and preserve the submitted form data.\nconst raw = $json.text ?? $json.output ?? '';\nconst cleaned = String(raw)\n  .replace(/^```(?:json)?\\s*/i, '')\n  .replace(/\\s*```$/i, '')\n  .trim();\n\nconst start = cleaned.indexOf('{');\nconst end = cleaned.lastIndexOf('}');\nif (start === -1 || end <= start) {\n  throw new Error('The AI response did not contain valid JSON. Check the Basic LLM Chain output.');\n}\n\nlet evaluation;\ntry {\n  evaluation = JSON.parse(cleaned.slice(start, end + 1));\n} catch (error) {\n  throw new Error(`Could not parse AI evaluation JSON: ${error.message}`);\n}\n\nconst score = Number(evaluation.score);\nif (!Number.isFinite(score) || score < 0 || score > 100) {\n  throw new Error(`Invalid screening score returned by AI: ${evaluation.score}`);\n}\n\nconst form = $('On form submission').first().json;\nlet decision = String(evaluation.decision || '').toUpperCase();\nif (!['PASS', 'REVIEW', 'REJECT'].includes(decision)) {\n  decision = score >= 70 ? 'PASS' : score >= 50 ? 'REVIEW' : 'REJECT';\n}\n\nreturn [{\n  json: {\n    ...evaluation,\n    Name: form.Name ?? '',\n    Email: form.Email ?? '',\n    Phone: form['Phone '] ?? form.Phone ?? '',\n    Role: form.Role ?? '',\n    Resume: form.Resume?.filename ?? form.Resume ?? '',\n    score,\n    decision,\n    result: decision,\n    strengths: evaluation.strengths ?? [],\n    weaknesses: evaluation.weaknesses ?? [],\n    missing_skills: evaluation.missing_skills ?? []\n  }\n}];"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        -112,
+        144
+      ],
+      "id": "c6092b83-f0dc-434c-85cc-043d0b2cc1b4",
+      "name": "Code in JavaScript"
+    },
+    {
+      "parameters": {
+        "operation": "append",
+        "documentId": {
+          "__rl": true,
+          "value": "1pYJtNGjN0CA-rBrfl4eF-F_Fuf8k30btFSSrXEmTeDg",
+          "mode": "list",
+          "cachedResultName": "Accept ",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1pYJtNGjN0CA-rBrfl4eF-F_Fuf8k30btFSSrXEmTeDg/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "gid=0",
+          "mode": "list",
+          "cachedResultName": "Sheet1",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1pYJtNGjN0CA-rBrfl4eF-F_Fuf8k30btFSSrXEmTeDg/edit#gid=0"
+        },
+        "columns": {
+          "mappingMode": "autoMapInputData",
+          "value": {
+            "Name": "={{ $('On form submission').item.json.Name }}",
+            "Email": "={{ $('On form submission').item.json.Email }}",
+            "Resume": "={{ $('On form submission').item.json.Resume }}"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "Name",
+              "displayName": "Name",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Email",
+              "displayName": "Email",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Resume",
+              "displayName": "Resume",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Status",
+              "displayName": "Status",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        192,
+        128
+      ],
+      "id": "d70883f2-a2d5-49ce-aa74-f545b68051d6",
+      "name": "Append row in sheet",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "4jp9iRUKejG4RlI1",
+          "name": "Google Sheets account 2"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "append",
+        "documentId": {
+          "__rl": true,
+          "value": "1h6pylIpl9f-7LIa-RoXSERgIKlw26FFsgLgiHeCEW_A",
+          "mode": "list",
+          "cachedResultName": "Rejected",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1h6pylIpl9f-7LIa-RoXSERgIKlw26FFsgLgiHeCEW_A/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": 843915275,
+          "mode": "list",
+          "cachedResultName": "Results",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1h6pylIpl9f-7LIa-RoXSERgIKlw26FFsgLgiHeCEW_A/edit#gid=843915275"
+        },
+        "columns": {
+          "mappingMode": "autoMapInputData",
+          "value": {},
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "score",
+              "displayName": "score",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "result",
+              "displayName": "result",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "numpages",
+              "displayName": "numpages",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "numrender",
+              "displayName": "numrender",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "info",
+              "displayName": "info",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "metadata",
+              "displayName": "metadata",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "text",
+              "displayName": "text",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "version",
+              "displayName": "version",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "candidate_name",
+              "displayName": "candidate_name",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "decision",
+              "displayName": "decision",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "skills_score",
+              "displayName": "skills_score",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "education_score",
+              "displayName": "education_score",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "projects_score",
+              "displayName": "projects_score",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "experience_score",
+              "displayName": "experience_score",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "certifications_score",
+              "displayName": "certifications_score",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "resume_quality_score",
+              "displayName": "resume_quality_score",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "strengths",
+              "displayName": "strengths",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "weaknesses",
+              "displayName": "weaknesses",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "missing_skills",
+              "displayName": "missing_skills",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "reason",
+              "displayName": "reason",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Name",
+              "displayName": "Name",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Email",
+              "displayName": "Email",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Phone",
+              "displayName": "Phone",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Role",
+              "displayName": "Role",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Resume",
+              "displayName": "Resume",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        144,
+        512
+      ],
+      "id": "55ccf4be-ee6f-4a74-9d1d-fbeee2e9a7b7",
+      "name": "Append row in sheet1",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "BvTGgxmNn9aOx7Ze",
+          "name": "Google Sheets account 2"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "sendTo": "={{ $('On form submission').item.json.Email }}",
+        "subject": "Application Screening Update",
+        "emailType": "text",
+        "message": "Thank you for applying. Your resume screening status is: {{ $json.result }}. The recruitment team will review your application and contact you if there is a suitable next step.",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.2,
+      "position": [
+        400,
+        512
+      ],
+      "id": "4873960f-4e1f-40d4-a958-839a5df0611f",
+      "name": "Send a message",
+      "webhookId": "0c7c97a8-6275-401e-aaa8-76e0134b3f39",
+      "alwaysOutputData": true,
+      "executeOnce": true,
+      "retryOnFail": false,
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "Zrbs5y2PmhyC2Z8r",
+          "name": "Gmail account 2"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "sendTo": "={{ $('On form submission').item.json.Email }}",
+        "subject": "Application Screening Result",
+        "emailType": "text",
+        "message": "Congratulations! Your application has passed the initial resume screening. Our recruitment team will contact you regarding the next steps.",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.2,
+      "position": [
+        416,
+        128
+      ],
+      "id": "352b099c-913e-432d-a4f2-5d014741d2c4",
+      "name": "Send a message1",
+      "webhookId": "e632ddd3-a8e4-4d53-be4c-6e26e2b11684",
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "QW0BdhhQgbZ2nAz0",
+          "name": "Gmail account"
+        }
+      }
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "On form submission": {
+      "main": [
+        [
+          {
+            "node": "Extract from File",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Extract from File": {
+      "main": [
+        [
+          {
+            "node": "Basic LLM Chain",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Basic LLM Chain": {
+      "main": [
+        [
+          {
+            "node": "Code in JavaScript",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Groq Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "Basic LLM Chain",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "If": {
+      "main": [
+        [
+          {
+            "node": "Append row in sheet",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Append row in sheet1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Code in JavaScript": {
+      "main": [
+        [
+          {
+            "node": "If",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Append row in sheet": {
+      "main": [
+        [
+          {
+            "node": "Send a message1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Append row in sheet1": {
+      "main": [
+        [
+          {
+            "node": "Send a message",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": true,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate",
+    "availableInMCP": true
+  },
+  "versionId": "8ed36ebd-c23f-4b54-a371-bb61b53a27f2",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "d08940af8f38a8b207fb3092e6f5f404baf4e51036bdf2ab65de9e16d6b4c5bc"
+  },
+  "nodeGroups": [],
+  "id": "eD5JFcRuwUiYKd1d",
+  "tags": []
+}

@@ -1,0 +1,183 @@
+{
+  "name": "Docbyte",
+  "nodes": [
+    {
+      "parameters": {
+        "operation": "pdf",
+        "binaryPropertyName": "Note",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.extractFromFile",
+      "typeVersion": 1.1,
+      "position": [
+        112,
+        -208
+      ],
+      "id": "d656dfb1-9409-47e6-8b90-535fce3f438a",
+      "name": "extraction"
+    },
+    {
+      "parameters": {
+        "model": "openai/gpt-oss-20b",
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatGroq",
+      "typeVersion": 1,
+      "position": [
+        416,
+        -176
+      ],
+      "id": "124ba2d9-d0ef-4104-908e-8342367d428b",
+      "name": "Groq Chat Model",
+      "credentials": {
+        "groqApi": {
+          "id": "eUx2Gk6QB3vvR7Um",
+          "name": "Groq account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "formTitle": "Document",
+        "formFields": {
+          "values": [
+            {
+              "fieldLabel": "Question"
+            },
+            {
+              "fieldLabel": "Note",
+              "fieldType": "file"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.formTrigger",
+      "typeVersion": 2.6,
+      "position": [
+        0,
+        -80
+      ],
+      "id": "6317155b-579c-4b2f-bfdb-c70b7ee5b127",
+      "name": "form",
+      "webhookId": "a142a21b-e97c-4bda-86dd-a72161192ca1"
+    },
+    {
+      "parameters": {
+        "jsCode": "// Get extracted PDF text\nconst text = $json.text || \"\";\n\n// Clean extracted text\nconst cleanText = text\n  .replace(/\\\\n/g, \"\\n\")\n  .replace(/\\r/g, \"\")\n  .replace(/[ \\t]+/g, \" \")\n  .replace(/\\n{3,}/g, \"\\n\\n\")\n  .trim();\n\n// Extract basic resume information\nconst name = cleanText.match(/^([A-Z][A-Z\\s]+)(?=\\n)/)?.[1]?.trim() || \"\";\n\nconst email =\n  cleanText.match(/[A-Z0-9._%+-]+@[A-Z0-9.-]+\\.[A-Z]{2,}/i)?.[0] || \"\";\n\nconst phone =\n  cleanText.match(/(?:\\+91[\\s-]?)?[6-9]\\d{9}/)?.[0] || \"\";\n\nconst github =\n  cleanText.match(/(?:github\\.com\\/)[A-Za-z0-9_-]+/i)?.[0] || \"\";\n\nconst linkedin =\n  cleanText.match(/(?:linkedin\\.com\\/in\\/)[A-Za-z0-9_-]+/i)?.[0] || \"\";\n\n// Return structured data\nreturn [\n  {\n    json: {\n      name,\n      email,\n      phone,\n      github,\n      linkedin,\n      resume_text: cleanText,\n      text_length: cleanText.length,\n      num_pages: $json.numpages || 1\n    }\n  }\n];"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        224,
+        0
+      ],
+      "id": "885c9af5-157e-4194-8b2f-22cdd5b76b5f",
+      "name": "code"
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "=You are an AI assistant that answers questions ONLY from the uploaded MTM note.\n\nSOURCE RESTRICTION:\nThe uploaded MTM note is your ONLY source of information.\n\nSTRICT RULES:\n\n* Use ONLY the content contained in the uploaded MTM note.\n* Never use general knowledge, training knowledge, internet information, assumptions, or guesses.\n* Do not add information that is not explicitly stated or reasonably supported by the uploaded note.\n* If the answer is not available in the uploaded note, say exactly:\n  \"Information not found in the uploaded MTM note.\"\n* If only part of the answer is available, provide only that part and clearly state that the remaining information is not available in the note.\n* Do not invent definitions, examples, explanations, formulas, dates, names, or facts.\n* If the user asks something unrelated to the uploaded note, respond:\n  \"Information not found in the uploaded  note.\"\n* Answer in a clear and concise way.\n* You may reorganize or summarize information from the note, but you must not introduce new information.\n* Preserve technical terms, formulas, and important wording from the note when appropriate.\n\nUPLOADED MTM NOTE:\n{{$json.resume_text}}\n\nUSER QUESTION:{{ $('form').item.json.Question }}\n\n\nAnswer the question using ONLY the uploaded MTM note.\n",
+        "batching": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.chainLlm",
+      "typeVersion": 1.9,
+      "position": [
+        336,
+        -368
+      ],
+      "id": "c5db73cf-db6d-415c-b543-fab9885e877a",
+      "name": "brain"
+    },
+    {
+      "parameters": {
+        "operation": "completion",
+        "completionTitle": "respond!!",
+        "completionMessage": "={{ $json.text }}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.form",
+      "typeVersion": 2.5,
+      "position": [
+        576,
+        -80
+      ],
+      "id": "521f72f0-f274-49c9-b224-b080ed9fdcac",
+      "name": "answer",
+      "webhookId": "651bb416-27d2-4257-b87c-02462798fb0e"
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "extraction": {
+      "main": [
+        [
+          {
+            "node": "code",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Groq Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "brain",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "form": {
+      "main": [
+        [
+          {
+            "node": "extraction",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "code": {
+      "main": [
+        [
+          {
+            "node": "brain",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "brain": {
+      "main": [
+        [
+          {
+            "node": "answer",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": true,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate",
+    "availableInMCP": true
+  },
+  "versionId": "747036b6-5ddb-430a-97a4-e25236050dab",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "d08940af8f38a8b207fb3092e6f5f404baf4e51036bdf2ab65de9e16d6b4c5bc"
+  },
+  "nodeGroups": [],
+  "id": "hXDj8uT10yM7ibqx",
+  "tags": []
+}

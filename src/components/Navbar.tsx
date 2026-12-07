@@ -14,6 +14,7 @@ const SECTION_LABELS: Record<string, string> = {
   home: 'Home',
   about: 'About',
   projects: 'Projects',
+  'n8n-templates': 'Templates',
   skills: 'Skills',
   timeline: 'Learning',
   contact: 'Contact',
@@ -33,7 +34,7 @@ export const Navbar: React.FC<NavbarProps> = ({
     const handleScroll = () => {
       setScrolled(window.scrollY > 24);
 
-      const sections = ['home', 'about', 'projects', 'skills', 'timeline', 'contact'];
+      const sections = ['home', 'about', 'projects', 'n8n-templates', 'skills', 'timeline', 'contact'];
       const scrollPosition = window.scrollY + 140;
 
       for (const section of sections) {

@@ -368,16 +368,16 @@ export const portfolioConfig = {
       rating: 90,
       ratingTier: 'Flagship',
       description:
-        'Practical workflow automation experiments using n8n, Docker and related technologies.',
+        '6 AI & document automation pipelines in n8n (Chatbyte, Docbyte, Documind, File Only Q&A RAG, Resumebyte, and Sbyte).',
       detailedOverview:
-        'Self-hosted Docker Compose experiments running n8n automation nodes to connect webhooks, parse JSON payloads, and automate routine digital workflows locally.',
-      techStack: ['n8n', 'Docker', 'JavaScript', 'Webhooks'],
+        'Self-hosted Docker n8n workflows combining Groq LLMs, NVIDIA Nemotron 120B, Gemini Vector Embeddings, JavaScript parsers, Google Sheets CRM logging, and automated Gmail routing — exported below as reusable JSON templates.',
+      techStack: ['n8n', 'Groq / Nemotron', 'Gemini RAG', 'Google Sheets & Gmail'],
       status: 'Experimental',
-      demoNote: 'Runs locally in Docker containers — no public hosted demo.',
+      demoNote: 'All 6 JSON templates are inspectable and downloadable in the Workflow Templates section below.',
       highlights: [
-        'Self-hosted n8n runtime managed with Docker',
-        'Webhook trigger handling and payload transformation nodes',
-        'Automated scheduling and routine task experiments',
+        'Documind & File Only Q&A RAG: Gemini vector embeddings & NVIDIA Nemotron 120B retrieval',
+        'Resumebyte: 100-pt AI resume scoring, Google Sheets logging & Gmail auto-routing',
+        'Chatbyte, Docbyte & Sbyte: Groq chat endpoints, strict note Q&A & HTML study tutor',
       ],
       previewType: 'n8n',
     },

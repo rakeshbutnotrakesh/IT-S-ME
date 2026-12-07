@@ -1,0 +1,93 @@
+{
+  "name": "chatbyte",
+  "nodes": [
+    {
+      "parameters": {
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.chatTrigger",
+      "typeVersion": 1.4,
+      "position": [
+        48,
+        0
+      ],
+      "id": "64ff9428-4c9a-47ef-9176-4ca5cea2dd15",
+      "name": "When chat message received",
+      "webhookId": "9780a30d-a4e9-4b36-be40-87621de8d4ac"
+    },
+    {
+      "parameters": {
+        "batching": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.chainLlm",
+      "typeVersion": 1.9,
+      "position": [
+        384,
+        0
+      ],
+      "id": "60a06e28-3e0a-4df8-ba51-581ae84e521b",
+      "name": "Basic LLM Chain"
+    },
+    {
+      "parameters": {
+        "model": "openai/gpt-oss-120b",
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatGroq",
+      "typeVersion": 1,
+      "position": [
+        384,
+        176
+      ],
+      "id": "1c9de95b-bdc8-4616-9df0-90cea8c4365e",
+      "name": "Groq Chat Model",
+      "credentials": {
+        "groqApi": {
+          "id": "eUx2Gk6QB3vvR7Um",
+          "name": "Groq account"
+        }
+      }
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Groq Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "Basic LLM Chain",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "When chat message received": {
+      "main": [
+        [
+          {
+            "node": "Basic LLM Chain",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": true,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate",
+    "availableInMCP": true,
+    "timeSavedMode": "fixed",
+    "callerPolicy": "workflowsFromSameOwner"
+  },
+  "versionId": "d2052ac1-364b-463f-a609-d8d375179c71",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "d08940af8f38a8b207fb3092e6f5f404baf4e51036bdf2ab65de9e16d6b4c5bc"
+  },
+  "nodeGroups": [],
+  "id": "GdGMeVwbVJjsI2OH",
+  "tags": []
+}

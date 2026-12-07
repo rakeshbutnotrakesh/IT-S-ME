@@ -2,6 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { Search, X, ExternalLink, Moon, Sun, FileText, ArrowRight, Bot } from 'lucide-react';
 import { AnimatePresence, motion } from 'framer-motion';
 import { projectsData } from '../data/projects';
+import { n8nTemplates } from '../data/n8nTemplates';
 
 interface CommandPaletteProps {
   isOpen: boolean;
@@ -42,10 +43,19 @@ export const CommandPalette: React.FC<CommandPaletteProps> = ({
       p.techStack.some((t) => t.toLowerCase().includes(query.toLowerCase()))
   );
 
+  const filteredTemplates = n8nTemplates.filter(
+    (t) =>
+      t.name.toLowerCase().includes(query.toLowerCase()) ||
+      t.category.toLowerCase().includes(query.toLowerCase()) ||
+      t.llmModel.toLowerCase().includes(query.toLowerCase()) ||
+      t.integrations.some((i) => i.toLowerCase().includes(query.toLowerCase()))
+  );
+
   const sections = [
     { id: 'home', name: 'Home', href: '#home', desc: 'Introduction & overview' },
     { id: 'about', name: 'About', href: '#about', desc: 'Background & BCA details' },
     { id: 'projects', name: 'Projects', href: '#projects', desc: 'Selected work & live builds' },
+    { id: 'n8n-templates', name: 'n8n Templates', href: '#n8n-templates', desc: '6 workflow blueprints & JSON' },
     { id: 'skills', name: 'Skills', href: '#skills', desc: 'Languages, frameworks & tools' },
     { id: 'timeline', name: 'Learning', href: '#timeline', desc: 'Learning milestones' },
     { id: 'contact', name: 'Contact', href: '#contact', desc: 'Links & contact form' },
@@ -249,6 +259,40 @@ export const CommandPalette: React.FC<CommandPaletteProps> = ({
                       ) : (
                         <ArrowRight className="w-3.5 h-3.5 text-[var(--text-muted)] group-hover:text-[var(--accent)] shrink-0 ml-2" />
                       )}
+                    </a>
+                  ))}
+                </div>
+              )}
+
+              {filteredTemplates.length > 0 && (
+                <div className="space-y-1">
+                  <div className="px-2 py-1 text-[10px] font-mono uppercase tracking-wider text-[var(--text-muted)] font-semibold">
+                    n8n Templates ({filteredTemplates.length})
+                  </div>
+                  {filteredTemplates.map((tpl) => (
+                    <a
+                      key={tpl.id}
+                      href="#n8n-templates"
+                      onClick={onClose}
+                      className="w-full min-h-[44px] px-3 py-2 rounded-xl hover:bg-[var(--bg-surface)] flex items-center justify-between text-left transition-colors text-[var(--text-primary)] group"
+                    >
+                      <div className="flex items-center gap-2.5 min-w-0">
+                        <div className="w-8 h-8 rounded-lg bg-[var(--secondary-tint)] text-[var(--secondary)] flex items-center justify-center font-mono text-[11px] font-bold shrink-0">
+                          {tpl.index}
+                        </div>
+                        <div className="min-w-0">
+                          <div className="font-semibold group-hover:text-[var(--accent)] flex items-center gap-2 flex-wrap">
+                            <span>{tpl.name}</span>
+                            <span className="text-[10px] font-mono text-[var(--text-muted)]">
+                              &middot; {tpl.nodeCount} Nodes
+                            </span>
+                          </div>
+                          <div className="text-[11px] text-[var(--text-muted)] line-clamp-1">
+                            {tpl.subtitle}
+                          </div>
+                        </div>
+                      </div>
+                      <ArrowRight className="w-3.5 h-3.5 text-[var(--text-muted)] group-hover:text-[var(--accent)] shrink-0 ml-2" />
                     </a>
                   ))}
                 </div>

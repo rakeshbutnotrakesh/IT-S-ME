@@ -2,6 +2,7 @@ import { personalInfo } from '../data/portfolio';
 import { projectsData } from '../data/projects';
 import { skillCategories } from '../data/skills';
 import { journeyMilestones } from '../data/journey';
+import { n8nTemplates } from '../data/n8nTemplates';
 
 export function getChatbotResponse(input: string): string {
   const query = input.toLowerCase().trim();
@@ -106,9 +107,20 @@ export function getChatbotResponse(input: string): string {
     return `### Browser Games (${games.length})\n\n${lines}`;
   }
 
-  if (query.includes('n8n') || query.includes('automation')) {
-    const p = projectsData.find((item) => item.id === 'n8n-automation-workflows');
-    return `### ${p?.name} (${p?.status})\n\n${p?.description}\n\n• **Tech Stack:** ${p?.techStack.join(', ')}\n• **Note:** ${p?.demoNote}`;
+  const matchedTemplate = n8nTemplates.find((tpl) => {
+    const tName = tpl.name.toLowerCase();
+    return query.includes(tName) || (tpl.id === 'file-only-qa-rag' && (query.includes('nemotron') || query.includes('file only')));
+  });
+
+  if (matchedTemplate) {
+    return `### ${matchedTemplate.name} — ${matchedTemplate.subtitle}\n\n${matchedTemplate.summary}\n\n• **Nodes:** ${matchedTemplate.nodeCount} (${matchedTemplate.triggerType})\n• **Model:** ${matchedTemplate.llmModel}\n• **Integrations:** ${matchedTemplate.integrations.join(', ')}\n\nInspect or download the JSON template in the **n8n Workflow Templates** section!`;
+  }
+
+  if (query.includes('n8n') || query.includes('automation') || query.includes('workflow') || query.includes('template')) {
+    const list = n8nTemplates
+      .map((t) => `• **${t.index} ${t.name}** (${t.nodeCount} nodes) — ${t.subtitle}`)
+      .join('\n');
+    return `### n8n Workflow Templates (${n8nTemplates.length})\n\n${list}\n\nScroll to **Workflow Templates · n8n** to inspect node maps, prompts, JS logic, or download the importable \`.json\` templates.`;
   }
 
   if (

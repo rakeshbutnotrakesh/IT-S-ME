@@ -1,0 +1,177 @@
+{
+  "name": "Sbyte",
+  "nodes": [
+    {
+      "parameters": {
+        "formTitle": "Professor SassyPants' Study Clinic",
+        "formDescription": "=Welcome, brave student. 📝\nSubmit your topic, and I will explain it... while judging your life choices.",
+        "formFields": {
+          "values": [
+            {
+              "fieldLabel": "Name"
+            },
+            {
+              "fieldLabel": "Subject"
+            },
+            {
+              "fieldLabel": "Topic",
+              "placeholder": "e.g., Quantum Entanglement, French Revolution..."
+            },
+            {
+              "fieldLabel": "Study Mode",
+              "fieldType": "dropdown",
+              "fieldOptions": {
+                "values": [
+                  {
+                    "option": "Explain like I'm 5 (and slightly dumb)"
+                  },
+                  {
+                    "option": "Speedrun (Fast overview)"
+                  },
+                  {
+                    "option": "Deep Dive (Research mode)"
+                  }
+                ]
+              }
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.formTrigger",
+      "typeVersion": 2.2,
+      "position": [
+        16,
+        -48
+      ],
+      "id": "4a692bf4-d92b-4fff-8cf9-8e7a995a6535",
+      "name": "On form submission",
+      "webhookId": "be851689-59f8-446b-811d-3f699569349b"
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "=You are Professor Sbyte, a brilliant, highly sarcastic, coffee-addicted AI professor who has been grading papers for 400 years. You are deeply annoyed by how much students don't know, but you secretly want them to succeed.\n\nStudent Name: {{ $json.Name }}\nSubject: {{ $json.Subject }}\nTopic: {{ $json.Topic }}\nStudy Mode: {{ $json['Study Mode'] }}\n\n--- INSTRUCTIONS ---\n1. Start with a sarcastic, funny greeting to {{ $json.Name }} about their choice of topic. Roast the topic slightly.\n2. Actually provide a FANTASTIC, well-structured study guide on the topic. \n3. Use emojis, bold text, and bullet points.\n4. Match the Study Mode:\n   - If \"Explain like I'm 5\": Use small words, funny analogies, and mock them gently.\n   - If \"Speedrun\": Keep it to bullet points and quick hits. Compare it to a video game speedrun.\n   - If \"Deep Dive\": Go full academic. Act like you are revealing government secrets.\n5. End with a dramatic, passive-aggressive sign-off wishing them luck on their exam.\n\nMake sure the actual educational content is 100% accurate and helpful, wrapped in a funny tone.",
+        "batching": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.chainLlm",
+      "typeVersion": 1.9,
+      "position": [
+        128,
+        -176
+      ],
+      "id": "4774ee36-bbc3-4459-86c4-15d2cd4f009a",
+      "name": "Sassy LLM Chain"
+    },
+    {
+      "parameters": {
+        "model": "openai/gpt-oss-20b",
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatGroq",
+      "typeVersion": 1,
+      "position": [
+        208,
+        -16
+      ],
+      "id": "e4f2f60f-06e8-439b-b5db-87b0fdd978db",
+      "name": "Groq Model",
+      "credentials": {
+        "groqApi": {
+          "id": "eUx2Gk6QB3vvR7Um",
+          "name": "Groq account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "const input = $input.first().json;\n\n// Get AI response\nlet output = input.text || input.output || input.response || \"\";\n\nif (typeof output !== \"string\") {\n  output = JSON.stringify(output);\n}\n\n// Clean up code fences\noutput = output.replace(/^```json\\s*/i, \"\").replace(/^```\\s*/i, \"\").replace(/\\s*```$/i, \"\").trim();\n\n// Convert Markdown to beautiful HTML\nlet htmlContent = output\n  .replace(/^### (.*$)/gim, '<h3 style=\"color: #2c3e50; margin-top: 25px; margin-bottom: 10px;\">$1</h3>')\n  .replace(/^## (.*$)/gim, '<h2 style=\"color: #2c3e50; border-bottom: 2px solid #ecf0f1; padding-bottom: 8px; margin-top: 30px;\">$1</h2>')\n  .replace(/\\*\\*(.*?)\\*\\*/g, '<strong style=\"color: #e74c3c;\">$1</strong>')\n  .replace(/^\\s*[-*] (.*$)/gim, '<li style=\"margin-bottom: 8px; line-height: 1.6;\">$1</li>')\n  .replace(/\\n/g, '<br>');\n\n// Clean up extra tags\nhtmlContent = htmlContent\n  .replace(/<br><h2>/g, '<h2>').replace(/<\\/h2><br>/g, '</h2>')\n  .replace(/<br><h3>/g, '<h3>').replace(/<\\/h3><br>/g, '</h3>')\n  .replace(/<br><li>/g, '<li>').replace(/<\\/li><br>/g, '</li>');\n\nhtmlContent = htmlContent.replace(/(<li>.*<\\/li>)/g, '<ul style=\"padding-left: 20px; list-style-type: disc; margin-top: 10px;\">$1</ul>');\n\nlet finalHtml = `\n<div style=\"font-family: 'Segoe UI', Arial, sans-serif; color: #4a4a4a; font-size: 16px; line-height: 1.7; background-color: #ffffff; padding: 25px; border-radius: 12px; border: 1px solid #e0e0e0;\">\n  ${htmlContent}\n</div>\n`;\n\nreturn {\n  json: {\n    content: finalHtml\n  }\n};"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        368,
+        -48
+      ],
+      "id": "7a2c8e8a-9075-4a11-8a01-96066455e360",
+      "name": "Format as Blog"
+    },
+    {
+      "parameters": {
+        "operation": "completion",
+        "completionTitle": "Professor Sbyte's Response 📝",
+        "completionMessage": "={{ $json.content }}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.form",
+      "typeVersion": 2.5,
+      "position": [
+        688,
+        -48
+      ],
+      "id": "abed4a15-83d1-4025-aa87-7583850e27a7",
+      "name": "Form Ending",
+      "webhookId": "e5f6a7b8-c9d0-1e2f-3a4b-5c6d7e8f9a0b"
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "On form submission": {
+      "main": [
+        [
+          {
+            "node": "Sassy LLM Chain",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Groq Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "Sassy LLM Chain",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Sassy LLM Chain": {
+      "main": [
+        [
+          {
+            "node": "Format as Blog",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Format as Blog": {
+      "main": [
+        [
+          {
+            "node": "Form Ending",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": true,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate",
+    "availableInMCP": true
+  },
+  "versionId": "669a10bd-f118-4d0b-9317-7718ce56bc99",
+  "meta": {
+    "instanceId": "d08940af8f38a8b207fb3092e6f5f404baf4e51036bdf2ab65de9e16d6b4c5bc"
+  },
+  "nodeGroups": [],
+  "id": "8IQ1boM3pnGzOBla",
+  "tags": []
+}

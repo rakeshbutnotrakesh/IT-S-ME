@@ -1,0 +1,185 @@
+{
+  "name": "File Only Q&A - RAG",
+  "nodes": [
+    {
+      "parameters": {
+        "operation": "completion",
+        "completionTitle": "answer ",
+        "completionMessage": "={{ $json.text }}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.form",
+      "typeVersion": 2.5,
+      "position": [
+        976,
+        0
+      ],
+      "id": "ad2162cc-6f47-4b1f-9556-5357a0287110",
+      "name": "Form",
+      "webhookId": "ac8e2601-1c67-4898-b4e9-3786d1ee71fc"
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "=You are a helpful study assistant.\n\nUse the following PDF content to answer the user's question.\n\nPDF CONTENT:\n{{ $json.text }}\n\nUSER QUESTION:\n{{ $('On form submission').item.json.question }}\n\nInstructions:\n- Answer using the PDF content.\n- Use simple language.\n- Give a clear and direct answer.\n- If the answer cannot be found in the PDF, say:\n  \"Sorry, I could not find this information in the uploaded PDF.\"",
+        "batching": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.chainLlm",
+      "typeVersion": 1.9,
+      "position": [
+        608,
+        0
+      ],
+      "id": "50012801-6d0c-4a21-83f4-68369eeba6b5",
+      "name": "Basic LLM Chain"
+    },
+    {
+      "parameters": {
+        "jsCode": "const items = $input.all();\n\nfor (const item of items) {\n  const text = item.json.text || \"\";\n\n  item.json.documentText = text;\n  item.json.wordCount = text.trim() === \"\"\n    ? 0\n    : text.trim().split(/\\s+/).length;\n}\n\nreturn items;"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        448,
+        0
+      ],
+      "id": "1537c7cc-e68a-4a33-b602-3ec4da056ef0",
+      "name": "Code in JavaScript"
+    },
+    {
+      "parameters": {
+        "operation": "pdf",
+        "binaryPropertyName": "file",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.extractFromFile",
+      "typeVersion": 1.1,
+      "position": [
+        224,
+        0
+      ],
+      "id": "aa1e28f6-7abf-4871-9448-78043954fa12",
+      "name": "Extract from File"
+    },
+    {
+      "parameters": {
+        "formTitle": "hello",
+        "formDescription": "hehe",
+        "formFields": {
+          "values": [
+            {
+              "fieldLabel": "question",
+              "placeholder": "enter question"
+            },
+            {
+              "fieldLabel": "file",
+              "fieldType": "file"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.formTrigger",
+      "typeVersion": 2.6,
+      "position": [
+        0,
+        0
+      ],
+      "id": "90ffffa0-127a-4da2-bf4e-885164b49a23",
+      "name": "On form submission",
+      "webhookId": "88237678-440f-4089-93ea-23aa5f4910d1"
+    },
+    {
+      "parameters": {
+        "model": "nvidia/nemotron-3-super-120b-a12b",
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatNvidia",
+      "typeVersion": 1,
+      "position": [
+        544,
+        208
+      ],
+      "id": "aaaac4a1-2ceb-4c11-aab2-e43013380e0f",
+      "name": "NVIDIA Nemotron Chat Model",
+      "credentials": {
+        "nvidiaApi": {
+          "id": "ahTjWgPoSuMGhU9y",
+          "name": "NVIDIA Nemotron account"
+        }
+      }
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Basic LLM Chain": {
+      "main": [
+        [
+          {
+            "node": "Form",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Code in JavaScript": {
+      "main": [
+        [
+          {
+            "node": "Basic LLM Chain",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Extract from File": {
+      "main": [
+        [
+          {
+            "node": "Code in JavaScript",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "On form submission": {
+      "main": [
+        [
+          {
+            "node": "Extract from File",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "NVIDIA Nemotron Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "Basic LLM Chain",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": true,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate",
+    "availableInMCP": true
+  },
+  "versionId": "04c2a64a-87b4-402a-af93-34b713fe2e58",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "d08940af8f38a8b207fb3092e6f5f404baf4e51036bdf2ab65de9e16d6b4c5bc"
+  },
+  "nodeGroups": [],
+  "id": "VrYLZpqodn5GvGpF",
+  "tags": []
+}

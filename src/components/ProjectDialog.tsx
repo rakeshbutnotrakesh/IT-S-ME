@@ -159,6 +159,22 @@ export const ProjectDialog: React.FC<ProjectDialogProps> = ({ project, onClose }
                   <span>{project.status === 'Live' ? 'Open Live Website' : 'Open Preview Build'}</span>
                   <ExternalLink className="w-3.5 h-3.5" />
                 </a>
+              ) : project.id === 'n8n-automation-workflows' ? (
+                <div className="space-y-2.5">
+                  <a
+                    href="#n8n-templates"
+                    onClick={onClose}
+                    className="min-h-[44px] px-4 py-2.5 text-xs font-medium rounded-lg transition-opacity hover:opacity-95 flex items-center justify-center gap-2 text-center"
+                    style={{ backgroundColor: 'var(--accent)', color: 'var(--accent-fg)' }}
+                  >
+                    <span>Browse 6 n8n Templates</span>
+                    <ExternalLink className="w-3.5 h-3.5" />
+                  </a>
+                  <div className="p-3 rounded-lg bg-[var(--bg-surface)] border border-[var(--border)] text-xs text-[var(--text-secondary)] flex items-start gap-2">
+                    <Info className="w-4 h-4 text-[var(--accent)] shrink-0 mt-0.5" />
+                    <span>{project.demoNote}</span>
+                  </div>
+                </div>
               ) : (
                 <div className="p-3 rounded-lg bg-[var(--bg-surface)] border border-[var(--border)] text-xs text-[var(--text-secondary)] flex items-start gap-2">
                   <Info className="w-4 h-4 text-[var(--accent)] shrink-0 mt-0.5" />

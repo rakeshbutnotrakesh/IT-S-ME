@@ -193,18 +193,22 @@ export const ProjectPreview: React.FC<ProjectPreviewProps> = ({ project, classNa
         )}
 
         {project.previewType === 'n8n' && (
-          <div className="bg-[var(--bg-surface)] border border-[var(--border)] rounded-lg p-4 shadow-xs">
+          <div className="bg-[var(--bg-surface)] border border-[var(--border)] rounded-lg p-4 shadow-xs space-y-2.5">
+            <div className="flex items-center justify-between text-[10px] font-mono text-[var(--text-muted)]">
+              <span>6 N8N WORKFLOW TEMPLATES</span>
+              <span className="text-[var(--accent)]">EXPORT READY</span>
+            </div>
             <div className="flex items-center justify-between gap-2 font-mono text-[10px]">
               <div className="px-2.5 py-2 rounded border border-[var(--border)] bg-[var(--bg-subtle)] text-center">
-                Webhook
+                Form / Chat
               </div>
               <div className="flex-1 h-px bg-[var(--border-strong)]" />
               <div className="px-2.5 py-2 rounded border border-[var(--accent)]/50 bg-[var(--accent-tint)] text-[var(--accent)] text-center font-medium">
-                Transform
+                RAG / LLM
               </div>
               <div className="flex-1 h-px bg-[var(--border-strong)]" />
               <div className="px-2.5 py-2 rounded border border-[var(--border)] bg-[var(--bg-subtle)] text-center">
-                Docker
+                Sheets / Mail
               </div>
             </div>
           </div>
